@@ -178,12 +178,13 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const chip=(t,c)=>'<span class="chip '+c+'">'+t+'</span>';
 const $=id=>document.getElementById(id);
 const st={q:'',ath:'',p:'',club:'',sexo:'',cat:'',comp:'',sort:'name',dir:1,open:new Set()};
-const rows=D.res.map((r,i)=>({...r,i,name:D.ath[r.a][0],club:r.cb||D.ath[r.a][1],sexo:D.ath[r.a][2],date:D.comp[r.c].d,cn:D.comp[r.c].s,f:D.comp[r.c].f}));
+const cnom=c=>c.s+' '+c.te;
+const rows=D.res.map((r,i)=>({...r,i,name:D.ath[r.a][0],club:r.cb||D.ath[r.a][1],sexo:D.ath[r.a][2],date:D.comp[r.c].d,cn:cnom(D.comp[r.c]),f:D.comp[r.c].f}));
 function fill(id,all,list){$(id).innerHTML='<option value="">'+all+'</option>'+list.map(x=>'<option>'+esc(x)+'</option>').join('')}
 fill('club','Todos los clubes',[...new Set(rows.map(r=>r.club))]);
 fill('sexo','Femenino y masculino',['Femenino','Masculino']);
 fill('cat','Todas las categorías',[...new Set(rows.map(r=>r.cat))]);
-fill('comp','Todas las competiciones',[...D.comp].sort((a,b)=>b.f.localeCompare(a.f)).map(c=>c.s));
+fill('comp','Todas las competiciones',[...D.comp].sort((a,b)=>b.f.localeCompare(a.f)).map(cnom));
 $('seg').innerHTML=['Todas'].concat(P).map(p=>'<button data-p="'+(p==='Todas'?'':p)+'" aria-pressed="false">'+p+'</button>').join('');
 function ea(){if(st.ath)return st.ath;if(st.q.trim()){const n=[...new Set(flt(true).map(r=>r.name))];if(n.length===1)return n[0]}return ''}
 function flt(skip){const q=norm(st.q.trim());const qw=q?q.split(/[\s,]+/).filter(Boolean):[];const A=skip?'':ea();
