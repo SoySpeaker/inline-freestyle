@@ -153,9 +153,20 @@ tr.r{scroll-margin-top:14px}
 .lgr .mini th:not(:first-child),.lgr .mini td:not(:first-child){text-align:right}
 .lgc .mini th,.lgc .mini td,.lgr .mini th,.lgr .mini td{white-space:normal}
 .lgc .mini{margin-top:12px}
+.lgk,.lgy>summary{display:grid;grid-template-columns:58px 1fr 1fr 14px;gap:8px;align-items:center}
+.lgk{margin-top:14px;padding-bottom:6px;font-size:13px;font-weight:600;color:var(--mu);border-bottom:1px solid var(--ln)}
+.lgy{border-bottom:1px solid var(--ln)}
+.rec .lgy>summary{min-height:54px;height:auto;padding:6px 0;background:none;color:var(--ink);border-radius:0;font-weight:400;font-size:15px;line-height:1.35}
+.rec .lgy>summary::after{content:"▾";color:var(--mu)}
+.rec .lgy[open]>summary::after{content:"▴"}
+.lgy small{display:block;color:var(--mu)}
+.lg2{grid-column:2/4;color:var(--mu)}
+.lgz{padding:0 0 14px 10px;border-left:3px solid var(--ac);margin-bottom:12px}
+.lgz .lgh:first-child{margin-top:4px}
 .recb ol{margin:6px 0 0;padding-left:20px}
 .recb li{margin:4px 0}
 .insbtn{height:46px;padding:0 20px;border:0;border-radius:12px;background:var(--ac);color:var(--aci);font-weight:600}
+.recb .lgz .mini th,.recb .lgz .mini td{padding:7px 4px}
 .tot{margin:12px 0 16px}
 .tot .rt{background:var(--sf);border:1px solid var(--ln);text-align:center}
 .tot .rt b{font-size:28px}
@@ -386,11 +397,22 @@ function liga(){
  const ln=v=>v==null?'–':v.toLocaleString('es-ES',{maximumFractionDigits:2}),un=a=>[...new Set(a)];
  const seg=(k,a,n)=>'<div class="seg" role="group" aria-label="'+n+'">'+a.map(x=>'<button type="button" data-k="'+k+'" data-v="'+esc(x)+'" aria-pressed="'+(lg[k]===x)+'">'+esc(x||'Campeones')+'</button>').join('')+'</div>';
  const T=un(D.liga.map(o=>o.t)).sort((a,b)=>(b==='26-27')-(a==='26-27')||b.localeCompare(a));
+ const blk=(o,n)=>{
+  let h='<h3 class="lgh">'+esc(n||(o.p?o.p+' · ':'')+LS[o.s])+'</h3><p class="sub2">'+esc((o.j.length?o.j.join(' y ').replace(/ y (?=.* y )/g,', ')+'. ':'')+o.src)+'.</p>';
+   h+=o.r.map(r=>{
+    const c='<span>'+pb(r[0])+'</span><span>'+esc(r[1])+'</span><b>'+(r[2]==null?'':ln(r[2]))+'</b>';
+    if(!r[3].length)return '<div class="lgr"><div class="lgf">'+c+'</div></div>';
+    const b=o.p?tbl(['Sede','Puntos'],o.j.map((j,i)=>[esc(j),ln(r[3][i][0])])):tbl(['Prueba',...o.j.map(esc),...(o.j.length>1?['Total']:[])],o.e.map((e,i)=>[esc(e),...r[3][i].map(ln)]));
+    return '<details class="lgr"><summary>'+c+'</summary>'+b+'</details>'}).join('');
+  return h};
  let h=seg('t',['',...T],'Temporada');
  if(!lg.t){
   const g={};
-  D.liga.forEach(o=>{if(o.p||o.t==='26-27')return;const k=o.t+'|'+o.d;(g[k]=g[k]||{})[o.s]=o.r[0][1]});
-  h+='<div class="lgc">'+tbl(['Liga','Femenino','Masculino'],Object.keys(g).sort((a,b)=>{const x=a.split('|'),y=b.split('|');return y[0].localeCompare(x[0])||x[1].localeCompare(y[1])}).map(k=>['<b>'+esc(k.split('|')[0])+'</b><br>'+esc(k.split('|')[1]),esc(g[k].F||'–'),esc(g[k].M||'–')]))+'</div>';
+  D.liga.forEach(o=>{if(o.t==='26-27')return;const k=o.t+'|'+o.d.split(' · ')[0];(g[k]=g[k]||[]).push(o)});
+  h+='<div class="lgc"><div class="lgk"><span>Liga</span><span>Femenino</span><span>Masculino</span></div>'+Object.keys(g).sort((a,b)=>{const x=a.split('|'),y=b.split('|');return y[0].localeCompare(x[0])||x[1].localeCompare(y[1])}).map(k=>{
+   const [t,d]=k.split('|'),L=g[k],gr=L[0].d.includes(' · '),w=x=>{const o=L.find(o=>o.s===x);return o?esc(o.r[0][1]):'–'};
+   const c=L[0].p?'<span class="lg2">Clasificación por pruebas</span>':gr?L.map(o=>'<span><small>'+esc(o.d.split(' · ')[1])+'</small>'+esc(o.r[0][1])+'</span>').join(''):'<span>'+w('F')+'</span><span>'+w('M')+'</span>';
+   return '<details class="lgy"><summary><span><b>'+esc(t)+'</b><br>'+esc(d)+'</span>'+c+'</summary><div class="lgz">'+L.map(o=>blk(o,gr?o.d.split(' · ')[1]+' · '+LS[o.s]:'')).join('')+'</div></details>'}).join('')+'</div>';
  }else{
   let L=D.liga.filter(o=>o.t===lg.t);
   const O=un(L.map(o=>o.d)).sort((a,b)=>a.localeCompare(b));if(!O.includes(lg.d))lg.d=O.find(x=>x[0]!=='F')||O[0];
@@ -398,14 +420,7 @@ function liga(){
   L=L.filter(o=>o.d===lg.d);
   const P=un(L.map(o=>o.p).filter(Boolean));
   if(P.length){if(!P.includes(lg.p))lg.p=P[0];h+=seg('p',P,'Prueba');L=L.filter(o=>o.p===lg.p)}
-  L.forEach(o=>{
-   h+='<h3 class="lgh">'+esc((o.p?o.p+' · ':'')+LS[o.s])+'</h3><p class="sub2">'+esc((o.j.length?o.j.join(' y ').replace(/ y (?=.* y )/g,', ')+'. ':'')+o.src)+'.</p>';
-   h+=o.r.map(r=>{
-    const c='<span>'+pb(r[0])+'</span><span>'+esc(r[1])+'</span><b>'+(r[2]==null?'':ln(r[2]))+'</b>';
-    if(!r[3].length)return '<div class="lgr"><div class="lgf">'+c+'</div></div>';
-    const b=o.p?tbl(['Sede','Puntos'],o.j.map((j,i)=>[esc(j),ln(r[3][i][0])])):tbl(['Prueba',...o.j.map(esc),...(o.j.length>1?['Total']:[])],o.e.map((e,i)=>[esc(e),...r[3][i].map(ln)]));
-    return '<details class="lgr"><summary>'+c+'</summary>'+b+'</details>'}).join('');
-  });
+  h+=L.map(o=>blk(o)).join('');
  }
  const el=$('lig'),x=[...el.querySelectorAll('.seg')].map(q=>q.scrollLeft);el.innerHTML=h;
  el.querySelectorAll('.seg').forEach((q,i)=>{if(x[i])q.scrollLeft=x[i]});
