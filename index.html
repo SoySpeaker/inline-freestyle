@@ -397,7 +397,7 @@ function liga(){
  let h=seg('t',T,'Temporada');
  if(lg.t){
   let L=D.liga.filter(o=>o.t===lg.t);
-  const O=un(L.map(o=>o.d)).sort((a,b)=>a.localeCompare(b));if(!O.includes(lg.d))lg.d=O.find(x=>x[0]!=='F')||O[0];
+  const O=un(L.map(o=>o.d)).sort((a,b)=>(a[0]==='F')-(b[0]==='F')||a.localeCompare(b));if(!O.includes(lg.d))lg.d=O[0];
   if(O.length>1)h+=seg('d',O,'División');
   L=L.filter(o=>o.d===lg.d);
   const P=un(L.map(o=>o.p).filter(Boolean));
