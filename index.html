@@ -177,6 +177,7 @@ tr.r{scroll-margin-top:14px}
 .hojap{margin:8px 0 0;text-align:center;color:var(--mu);font-size:13px}
 .aviso{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;max-width:420px;margin:0 auto;padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--bg);text-align:center;font-size:14px;overflow-wrap:anywhere}
 .aviso[hidden]{display:none}
+.pie{margin-top:10px;font-size:12px}
 .tot{margin:12px 0 16px}
 .tot .rt{background:var(--sf);border:1px solid var(--ln);text-align:center}
 .tot .rt b{font-size:28px}
@@ -214,6 +215,7 @@ tr.r{scroll-margin-top:14px}
 <div class="cnt" aria-live="polite"><span id="cnt"></span><button class="lnk" id="clr" hidden>Quitar filtros</button></div>
 <div id="out"></div>
 <p class="legend">Pulsa una fila para ver el detalle. En la ficha, pulsa una marca o el año de un podio para ir a su detalle. Pulsa un nombre para ver solo a ese deportista. Los puntos de Slides y Classic y los tiempos están tal cual en los PDF oficiales. ✓ intento superado, ✗ intento fallado, ★ pasada que suma en el total de la ronda.</p>
+<p class="legend pie">Contamos las visitas de forma anónima y sin cookies.</p>
 </div>
 <button class="bk" id="bk" hidden></button>
 <dialog class="hoja" id="hoja" aria-labelledby="hojat"><div class="hojac"><img src="icono-192.png" alt="" width="52" height="52"><div><h2 id="hojat" tabindex="-1" autofocus>Instala la app en tu móvil</h2><p>Tendrás un icono como el de cualquier otra app. No hace falta ninguna tienda ni crear una cuenta.</p></div></div><div class="insx"></div><button type="button" class="insno" id="hojano">Ahora no</button><p class="hojap">Luego lo encontrarás en «Instalar en el móvil».</p></dialog>
@@ -465,5 +467,37 @@ render();
  hoja.addEventListener('close',()=>pon('aviso',Date.now()));
  // Al abrirla en un móvil sin instalar. Si la cierra, no vuelve a salir sola en 7 días.
  if((ios||android)&&hoja.showModal&&!lee('instalada')&&Date.now()-(+lee('aviso')||0)>7*864e5)hoja.showModal();
+})();
+(function(){
+ // Visitas anónimas con GoatCounter. Solo salen los textos fijos de esta lista:
+ // nunca nombres de deportistas, ni lo que se escribe en el buscador, ni la dirección de la página.
+ const A={navegador:['/navegador','Abierta en el navegador'],icono:['/icono','Abierta desde el icono'],
+  ficha:['ficha','Ha visto la ficha de un deportista'],records:['records','Ha abierto los récords'],liga:['liga','Ha abierto la liga por clubes'],
+  filtros:['filtros','Ha usado los filtros'],compartir:['compartir','Ha pulsado compartir'],
+  android:['instalada-android','Instalada en Android'],otro:['instalada-ordenador','Instalada en un ordenador']};
+ const id=x=>document.getElementById(x),FIN="https://inline-freestyle.goatcounter.com/count",SITIO="soyspeaker.github.io";
+ const guarda=(k,v)=>{try{v===undefined?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}},no=()=>{try{return !!localStorage.getItem('nocontar')}catch(e){return false}};
+ // Para no contar un móvil propio: abrir una vez la página con #no-contar al final (#contar lo deshace).
+ function marca(){const x=location.hash==='#no-contar';if(!x&&location.hash!=='#contar')return;
+  guarda('nocontar',x?'1':undefined);history.replaceState(history.state,'',location.pathname);if(id('hoja').open)id('hoja').close();
+  const a=id('aviso');a.textContent=x?'Las visitas de este móvil ya no se cuentan.':'Las visitas de este móvil vuelven a contarse.';a.hidden=false;setTimeout(()=>{a.hidden=true},6000)}
+ marca();addEventListener('hashchange',marca);
+ const hechos=new Set();
+ function cuenta(k){try{
+  if(hechos.has(k)||!FIN||location.hostname!==SITIO||navigator.webdriver||no())return;
+  const v=A[k];if(!v)return;hechos.add(k);
+  const q=new URLSearchParams({p:v[0],t:v[1],s:screen.width,rnd:Math.random().toString(36).slice(2,7)});
+  if(v[0][0]!=='/')q.set('e','true');else if(document.referrer)q.set('r',new URL(document.referrer).origin);
+  navigator.sendBeacon(FIN+'?'+q)}catch(e){}}
+ const icono=matchMedia('(display-mode: standalone)').matches||navigator.standalone?'icono':'navegador';
+ let ultima=0;const visita=()=>{if(document.visibilityState!=='visible'||Date.now()-ultima<8*36e5)return;ultima=Date.now();hechos.clear();cuenta(icono)};
+ visita();document.addEventListener('visibilitychange',visita);
+ new MutationObserver(()=>{if(id('sum').firstChild)cuenta('ficha')}).observe(id('sum'),{childList:true});
+ id('recd').addEventListener('toggle',e=>{if(e.target.open&&e.target.id==='recd')cuenta('records')});
+ id('ligd').addEventListener('toggle',e=>{if(e.target.open&&e.target.id==='ligd')cuenta('liga')});
+ id('seg').addEventListener('click',e=>{if(e.target.closest('button'))cuenta('filtros')});
+ ['club','sexo','cat','comp'].forEach(k=>id(k).addEventListener('change',()=>cuenta('filtros')));
+ id('shr').addEventListener('click',()=>cuenta('compartir'));
+ addEventListener('appinstalled',()=>cuenta(/Android/i.test(navigator.userAgent)?'android':'otro'));
 })();
 </script></body></html>
