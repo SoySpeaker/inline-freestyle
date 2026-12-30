@@ -94,7 +94,7 @@ tr.d h4{margin:14px 0 4px;font-size:15px}
 .rec summary::after{content:"▾"}
 .rec[open] summary::after{content:"▴"}
 .recb{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:6px 16px 14px;margin-top:10px;box-shadow:0 1px 2px rgba(16,27,45,.05)}
-.pin{margin:12px 0}.pin .pods{margin:10px 0 0}
+.pin{margin:12px 0}.pin .pods,.pin .best{margin:10px 0 0}
 .recb h3{margin:16px 0 8px;font-size:15px}
 .rg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rt{background:var(--bg);border-radius:12px;padding:10px 12px;min-width:0}
@@ -324,7 +324,7 @@ function sum(v){
  const gru=r=>r.p==='Classic Parejas'||r.p.indexOf('por equipos')>0;
  const pdes=(k,t,L)=>L.length?'<details class="rec pin" data-a="'+k+a+'"'+(IO.has(k+a)?' open':'')+'><summary>'+t+' ('+L.length+')</summary><div class="pods">'+pgr('Individuales',r=>!gru(r),L)+pgr('Parejas y equipos',gru,L)+'</div></details>':'';
  const pods=pdes('e','🥇 Podios Cto. de España',pod),pint=pdes('i','🌍 Podios internacionales',pin);
- return '<section class="card"><div class="cardh">'+av(a)+'<div><h2>'+esc(pnf(n[0]))+'</h2><p>'+n[2]+(cs.length>1?', '+cs.length+' clubes':', '+esc((cs[0]||[n[1]])[0]))+'</p></div>'+(st.ath||st.q?'<button type="button" class="xa" data-x aria-label="Quitar deportista" title="Quitar deportista">✕</button>':'')+'</div>'+(cs.length>1?'<h3 class="ph">Clubes</h3><ul class="cbs">'+cs.map(c=>'<li><b>'+esc(c[0])+'</b><span>Temporada '+esc(c[1])+'</span></li>').join('')+'</ul>':'')+'<h3 class="ph">Mejores marcas y puestos</h3><div class="best">'+best+'</div>'+pods+pint+(f.length?'<details class="md2"><summary>Más datos</summary><p>'+f.join('.<br>')+'.</p></details>':'')+'</section>'}
+ return '<section class="card"><div class="cardh">'+av(a)+'<div><h2>'+esc(pnf(n[0]))+'</h2><p>'+n[2]+(cs.length>1?', '+cs.length+' clubes':', '+esc((cs[0]||[n[1]])[0]))+'</p></div>'+(st.ath||st.q?'<button type="button" class="xa" data-x aria-label="Quitar deportista" title="Quitar deportista">✕</button>':'')+'</div>'+(cs.length>1?'<h3 class="ph">Clubes</h3><ul class="cbs">'+cs.map(c=>'<li><b>'+esc(c[0])+'</b><span>Temporada '+esc(c[1])+'</span></li>').join('')+'</ul>':'')+'<details class="rec pin" data-a="m'+a+'"'+(IO.has('m'+a)?' open':'')+'><summary>⭐ Mejores marcas y puestos</summary><div class="best">'+best+'</div></details>'+pods+pint+(f.length?'<details class="md2"><summary>Más datos</summary><p>'+f.join('.<br>')+'.</p></details>':'')+'</section>'}
 function opts(){
  const names=[...new Set(flt(true).map(r=>r.name))].sort((x,y)=>x.localeCompare(y,'es'));
  if(st.ath&&names.indexOf(st.ath)<0)st.ath='';
