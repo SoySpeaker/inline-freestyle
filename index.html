@@ -272,7 +272,7 @@ function clt(k,pu){const Q=D.cl[k]||[];return Q.filter(R=>Q.length<2||!R.par||R.
  +tbl(s4?['Juez','Técnica','Artístico','Sincro','Total','Puesto']:['Juez','Técnica','Artístico','Total','Puesto'],R.jud.map((j,i)=>[i+1].concat(j.slice(0,-1).map(v=>nf(v,v%1?1:0)),[j[j.length-1]+'º'])))}).join('')}
 const tit=r=>r.eq!=null&&r.pu<3?(r.pu===1?(r.sexo==='Femenino'?'Campeona':'Campeón'):(r.sexo==='Femenino'?'Subcampeona':'Subcampeón'))+' '+(D.comp[r.c].in||'de España')+' de '+r.p:'';
 const titn=(r,n)=>{const w=(r.sexo==='Femenino'?['campeona','subcampeona','tercera']:['campeón','subcampeón','tercero'])[r.pu-1];return (n>1?n+' veces '+w:w[0].toUpperCase()+w.slice(1))+' '+(D.comp[r.c].in||'de España')+' de '+r.p};
-const esp=r=>r.cn.indexOf('Cto. España')===0,int=r=>!!D.comp[r.c].in;let IO=-1;
+const esp=r=>r.cn.indexOf('Cto. España')===0,int=r=>!!D.comp[r.c].in;const IO=new Set();
 function eqd(r){
  const X=D.eq[r.c+'|'+r.p+'|'+r.cat],E=X.eq,yo=E[r.eq],sp=r.p.indexOf('Speed')===0;
  const gente=(e,no)=>esc(e.ath.filter(a=>a!==no).map(a=>typeof a==='string'?a:pnf(D.ath[a][0])).join(', '));
@@ -322,8 +322,8 @@ function sum(v){
  const gm=L=>{const G=new Map();L.forEach(r=>{const q=(D.comp[r.c].in||'')+r.pu+r.p;if(!G.has(q))G.set(q,[]);G.get(q).push(r)});return G};
  const pgr=(t,F,L)=>{const lu=r=>int(r)?r.cn+', '+r.cat:D.comp[r.c].te+', '+r.cat,g=[...gm(L||pod).values()].filter(x=>F(x[0]));return g.length?'<p class="pt">'+t+'</p>'+g.map(x=>x.length===1?'<button class="bt" data-go="'+x[0].i+'">'+pb(x[0].pu)+'<span class="tx"><strong>'+esc(titn(x[0],1))+'</strong><small>'+esc(lu(x[0]))+'</small></span></button>':'<div class="pod">'+pb(x[0].pu)+'<div><strong>'+esc(titn(x[0],x.length))+'</strong><div class="yrs">'+x.sort((c,d)=>d.f.localeCompare(c.f)).map(r=>'<button class="yr" data-go="'+r.i+'">'+esc(lu(r))+'</button>').join('')+'</div></div></div>').join(''):''};
  const gru=r=>r.p==='Classic Parejas'||r.p.indexOf('por equipos')>0;
- const pods=pod.length?'<h3 class="ph">Podios en Campeonatos de España ('+pod.length+')</h3><div class="pods">'+pgr('Individuales',r=>!gru(r))+pgr('Parejas y equipos',gru)+'</div>':'';
- const pint=pin.length?'<details class="rec pin" data-a="'+a+'"'+(IO===a?' open':'')+'><summary>🌍 Podios internacionales ('+pin.length+')</summary><div class="pods">'+pgr('Individuales',r=>!gru(r),pin)+pgr('Parejas y equipos',gru,pin)+'</div></details>':'';
+ const pdes=(k,t,L)=>L.length?'<details class="rec pin" data-a="'+k+a+'"'+(IO.has(k+a)?' open':'')+'><summary>'+t+' ('+L.length+')</summary><div class="pods">'+pgr('Individuales',r=>!gru(r),L)+pgr('Parejas y equipos',gru,L)+'</div></details>':'';
+ const pods=pdes('e','🥇 Podios Cto. de España',pod),pint=pdes('i','🌍 Podios internacionales',pin);
  return '<section class="card"><div class="cardh">'+av(a)+'<div><h2>'+esc(pnf(n[0]))+'</h2><p>'+n[2]+(cs.length>1?', '+cs.length+' clubes':', '+esc((cs[0]||[n[1]])[0]))+'</p></div>'+(st.ath||st.q?'<button type="button" class="xa" data-x aria-label="Quitar deportista" title="Quitar deportista">✕</button>':'')+'</div>'+(cs.length>1?'<h3 class="ph">Clubes</h3><ul class="cbs">'+cs.map(c=>'<li><b>'+esc(c[0])+'</b><span>Temporada '+esc(c[1])+'</span></li>').join('')+'</ul>':'')+'<h3 class="ph">Mejores marcas y puestos</h3><div class="best">'+best+'</div>'+pods+pint+(f.length?'<details class="md2"><summary>Más datos</summary><p>'+f.join('.<br>')+'.</p></details>':'')+'</section>'}
 function opts(){
  const names=[...new Set(flt(true).map(r=>r.name))].sort((x,y)=>x.localeCompare(y,'es'));
@@ -375,7 +375,7 @@ $('out').addEventListener('click',e=>{if(!e.target.closest('.mas'))return;const 
 const quita=()=>{suelta();st.ath=st.q='';$('q').value='';st.open.clear();render();window.scrollTo({top:Math.max(0,$('q').getBoundingClientRect().top+window.scrollY-12),behavior:'smooth'})};
 $('athx').addEventListener('click',quita);
 $('sum').addEventListener('click',e=>{if(e.target.closest('[data-x]')){quita();return}const b=e.target.closest('[data-go]');if(b)ir(+b.dataset.go,'a la ficha')});
-$('sum').addEventListener('toggle',e=>{const d=e.target;if(d.isConnected&&d.matches('.pin'))IO=d.open?+d.dataset.a:-1},true);
+$('sum').addEventListener('toggle',e=>{const d=e.target;if(d.isConnected&&d.matches('.pin'))IO[d.open?'add':'delete'](d.dataset.a)},true);
 $('rec').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)ir(+b.dataset.go,'a los récords')});
 const suelta=()=>{BK.length=0;$('bk').hidden=true};
 ['q','ath','club','sexo','cat','comp'].forEach(k=>$(k).addEventListener(k==='q'?'input':'change',suelta));
